@@ -22,7 +22,8 @@ namespace Factorization {
         }
     }
     inline i64 mul(i64 a, i64 b, i64 c) { /// start-hash
-        return (i128) a * b % c;
+        i64 s = a * b - c * i64((long double) a / c * b + 0.5);
+        return s < 0 ? s + c : s;
     }
     i64 mPow(i64 a, i64 k, i64 mod) {
         i64 res = 1;
