@@ -1,7 +1,7 @@
 /**
  * Author: Yuhao Yao
  * Date: 22-11-01
- * Description: Compute the intersection of Half Planes, which is a Convex hull. A Half Plane is represented by the left hind side of a directed line $ab$ (i.e. counter-clockwise).
+ * Description: Compute the intersection of Half Planes, which is a Convex hull. A Half Plane is represented by the left-hand side of a directed line $ab$ (i.e. counter-clockwise).
  *  Please make sure the intersection of Half Planes in $ls$ is bounded.
  *  Also make sure that there is no HalfPlane with direction $dir() = (0, 0)$.
  *  If the intersection is empty, then the returned vector has a size at most 2.
