@@ -1,17 +1,17 @@
 /**
  * Author: Yuhao Yao
  * Date: 22-10-23
- * Description: Persistent Segment Tree of range $[0, N]$. Point apply and thus no lazy propogation.
+ * Description: Persistent segment tree on $[0, n)$ with point updates and inclusive range queries.
  *  Always define a global $apply$ function to tell segment tree how you apply modification.
  *  Combine is set as + operation. If you use your own struct, then please define constructor and + operation.
- *  In constructor, $q$ is the number of $pointApply$ you will use.
+ *  In the constructor, $q$ is an upper bound on the number of calls to update.
  *  Usage: Point Add and Range Sum. Range $k$-th.
  *  void apply(int \&a, int b) { a += b; } // global
  *  ...
- *  PersistSegtree<int> pseg(10, 1); // len = 10 and 1 update.
+ *  persistSegTree<int> pseg(10, 1); // indices [0, 10), one update.
  *  int rt = 0; // empty node.
- *  int new_rt = pseg.pointApply(rt, 9, 1); // add 1 to last position (position 9).
- *  int sum = pseg.rangeAsk(new_rt, 7, 9); // ask the sum between position 7 and 9, wrt version new_rt.
+ *  int root = pseg.update(rt, 9, 1); // add 1 at position 9.
+ *  int sum = pseg.rangeAsk(root, 7, 9); // sum on [7, 9] in the new version.
  * Time: O(\log N) per operation.
  * Status: tested on https://codeforces.com/contest/1479/problem/D, https://www.luogu.com.cn/problem/P7361, https://www.luogu.com.cn/problem/P4094.
  */
@@ -26,8 +26,8 @@ struct persistSegTree {
     vector<node> t;
     int n;
     persistSegTree(int n, int q) : n(n), t(1) {
-        assert(n >= 0);
-        t.reserve(q * (__lg(n + 1) + 2) + 10);
+        assert(n > 0);
+        t.reserve(q * (__lg(n) + 2) + 10);
     }
     void up(int x) {
         int ls = t[x].ls;
@@ -47,7 +47,7 @@ struct persistSegTree {
             else dfs(dfs, t[id].rs, mid + 1, r);
             up(id);
         };
-        dfs(dfs, rt, 0, n);
+        dfs(dfs, rt, 0, n - 1);
         return rt;
     }
     //on a single version
@@ -62,10 +62,10 @@ struct persistSegTree {
             dfs(dfs, t[id].ls, l, mid);
             dfs(dfs, t[id].rs, mid + 1, r);
         };
-        dfs(dfs, rt, 0, n);
+        dfs(dfs, rt, 0, n - 1);
         return res;
     }
-    // lower_bound on prefix sums of difference between two versions.
+    // First index where the prefix difference reaches k, or n if none.
     int lower_bound(int rt_l, int rt_r, Info k) {
         Info sum{};
         auto dfs = [&](auto &dfs, int x, int y, int l, int r) -> int {
@@ -82,7 +82,7 @@ struct persistSegTree {
                 return dfs(dfs, rx, ry, mid + 1, r);
             }
         };
-        return dfs(dfs, rt_l, rt_r, 0, n);
+        return dfs(dfs, rt_l, rt_r, 0, n - 1);
     }
 #undef mid
 };

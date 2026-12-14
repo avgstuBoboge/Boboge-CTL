@@ -2,10 +2,8 @@
  * Author: Boboge
  * Date: 23-02-01
  * License: MIT
- * Description: Fenwick tree with built in binary search. Can be used as a indexed set. 
- * Fenwick<int> t(n), indices $[0, n)$.
+ * Description: Fenwick tree with built-in binary search. Can be used as an indexed set.
  * Time: O(\log N).
- * Usage: ??
  * Status: tested
  */
 template<typename T>
@@ -24,7 +22,7 @@ struct Fenwick {
     T query(int l, int r) {
         return query(r) - query(l - 1);
     }
-    // Assuming prefix sums are non-decreasing, finds last i s.t. get(i) <= v
+    // Assuming prefix sums are non-decreasing, finds last i s.t. query(i) <= v
     int search(T v) {
         int res = 0;
         for (int h = 1 << 30; h; h >>= 1) {
