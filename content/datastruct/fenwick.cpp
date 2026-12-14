@@ -3,7 +3,7 @@
  * Date: 23-02-01
  * License: MIT
  * Description: Fenwick tree with built in binary search. Can be used as a indexed set. 
- * Fenwick<int> t(n), index $\in$ [0, n]
+ * Fenwick<int> t(n), indices $[0, n)$.
  * Time: O(\log N).
  * Usage: ??
  * Status: tested
