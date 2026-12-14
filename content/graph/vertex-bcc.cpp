@@ -24,21 +24,21 @@ struct VertexBCC {
         }
         int cnt = 0;
         vi dfn(n, -1), low(n), mark(sz(es)), vsta, esta;
-        auto dfs = [&](auto dfs, int now) -> void {
-            low[now] = dfn[now] = cnt++;
-            vsta.push_back(now);
-            for (auto ind: g[now])
+        auto dfs = [&](auto &dfs, int u) -> void {
+            low[u] = dfn[u] = cnt++;
+            vsta.push_back(u);
+            for (auto ind: g[u])
                 if (mark[ind] == 0) {
                     mark[ind] = 1;
                     esta.push_back(ind);
                     auto [x, y] = es[ind];
-                    int v = now ^ x ^ y;
+                    int v = u ^ x ^ y;
                     if (dfn[v] == -1) {
                         dfs(dfs, v);
-                        fa[v] = now;
-                        low[now] = min(low[now], low[v]);
-                        if (low[v] >= dfn[now]) {
-                            bf.emplace_back(n + bcc, now);
+                        fa[v] = u;
+                        low[u] = min(low[u], low[v]);
+                        if (low[v] >= dfn[u]) {
+                            bf.emplace_back(n + bcc, u);
                             while (1) {
                                 int z = vsta.back();
                                 vsta.pop_back();
@@ -55,7 +55,7 @@ struct VertexBCC {
                             bcc++;
                         }
                     } else {
-                        low[now] = min(low[now], dfn[v]);
+                        low[u] = min(low[u], dfn[v]);
                     }
                 }
         };

@@ -15,24 +15,24 @@ auto CutAndBridge(int n, const vector<pii> es) {
     }
     vi cut, bridge, dfn(n, -1), low(n), mark(sz(es));
     int cnt = 0;
-    auto dfs = [&](auto &dfs, int now, int fa) -> void {
-        dfn[now] = low[now] = cnt++;
+    auto dfs = [&](auto &dfs, int u, int fa) -> void {
+        dfn[u] = low[u] = cnt++;
         int sons = 0, isCut = 0;
-        for (auto ind: g[now])
+        for (auto ind: g[u])
             if (mark[ind] == 0) {
                 mark[ind] = 1;
                 auto [x, y] = es[ind];
-                int v = now ^ x ^ y;
+                int v = u ^ x ^ y;
                 if (dfn[v] == -1) {
                     sons++;
-                    dfs(dfs, v, now);
-                    low[now] = min(low[now], low[v]);
+                    dfs(dfs, v, u);
+                    low[u] = min(low[u], low[v]);
                     if (low[v] == dfn[v]) bridge.push_back(ind);
-                    if (low[v] >= dfn[now] && fa != -1) isCut = 1;
-                } else low[now] = min(low[now], dfn[v]);
+                    if (low[v] >= dfn[u] && fa != -1) isCut = 1;
+                } else low[u] = min(low[u], dfn[v]);
             }
         if (fa == -1 && sons > 1) isCut = 1;
-        if (isCut) cut.push_back(now);
+        if (isCut) cut.push_back(u);
     };
     rep(i, 0, n - 1) if (dfn[i] == -1) dfs(dfs, i, -1);
     return make_tuple(cut, bridge);

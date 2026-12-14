@@ -22,9 +22,9 @@ struct SuccessiveShortestPath {
 		// Run Bellman-Ford first if necessary.
 		h.assign(n, Cost_MAX);
 		h[src] = 0;
-		rep(rd, 1, n) rep(now, 0, n - 1) for (auto i: g[now]) {
+		rep(rd, 1, n) rep(u, 0, n - 1) for (auto i: g[u]) {
 			auto [v, c, w] = es[i];
-			if (c > 0) h[v] = min(h[v], h[now] + w);
+			if (c > 0) h[v] = min(h[v], h[u] + w);
 		}
 		// Bellman-Ford stops here.
 		Cost cost = 0;
@@ -35,13 +35,13 @@ struct SuccessiveShortestPath {
 			dis[src] = 0; pq.emplace(0, src);
 			vi pre(n, -1), mark(n, 0);
 			while (sz(pq)) {
-				auto [d, now] = pq.top(); pq.pop();
-				// Using mark[] is safer than compare -d and dis[now] when the Cost = double.
-				if (mark[now]) continue;
-				mark[now] = 1;
-				for (auto i: g[now]) {
+				auto [d, u] = pq.top(); pq.pop();
+				// Using mark[] is safer than compare -d and dis[u] when the Cost = double.
+				if (mark[u]) continue;
+				mark[u] = 1;
+				for (auto i: g[u]) {
 					auto [v, c, w] = es[i];
-					Cost off = dis[now] + w + h[now] - h[v];
+					Cost off = dis[u] + w + h[u] - h[v];
 					if (c > 0 && dis[v] > off) {
 						dis[v] = off;
 						pq.emplace(-dis[v], v);

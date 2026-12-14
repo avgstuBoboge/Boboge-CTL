@@ -14,25 +14,25 @@ auto EdgeBCC(int n, const vector<pii> &es) {
         g[x].push_back(i);
         g[y].push_back(i);
     }
-    auto dfs = [&](auto dfs, int now) -> void {
-        low[now] = dfn[now] = cnt++;
-        sta.push_back(now);
-        for (auto ind: g[now])
+    auto dfs = [&](auto &dfs, int u) -> void {
+        low[u] = dfn[u] = cnt++;
+        sta.push_back(u);
+        for (auto ind: g[u])
             if (mark[ind] == 0) {
                 mark[ind] = 1;
                 auto [x, y] = es[ind];
-                int v = now ^ x ^ y;
+                int v = u ^ x ^ y;
                 if (dfn[v] == -1) {
                     dfs(dfs, v);
-                    low[now] = min(low[now], low[v]);
-                } else low[now] = min(low[now], dfn[v]);
+                    low[u] = min(low[u], low[v]);
+                } else low[u] = min(low[u], dfn[v]);
             }
-        if (low[now] == dfn[now]) {
+        if (low[u] == dfn[u]) {
             while (1) {
                 int x = sta.back();
                 id[x] = bcc;
                 sta.pop_back();
-                if (x == now) break;
+                if (x == u) break;
             }
             bcc++;
         }

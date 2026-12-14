@@ -18,17 +18,17 @@ struct TwoSat {
     bool satisfiable() {
         vi id(n * 2, -1), dfn(n * 2, -1), low(n * 2, -1), sta;
         int cnt = 0, scc = 0;
-        function<void(int)> dfs = [&](int now) {
-            dfn[now] = low[now] = cnt++;
-            sta.push_back(now);
-            for (auto v: e[now]) {
+        auto dfs = [&](auto &dfs, int u) -> void {
+            dfn[u] = low[u] = cnt++;
+            sta.push_back(u);
+            for (auto v: e[u]) {
                 if (dfn[v] == -1) {
-                    dfs(v);
-                    low[now] = min(low[now], low[v]);
-                } else if (id[v] == -1) low[now] = min(low[now], dfn[v]);
+                    dfs(dfs, v);
+                    low[u] = min(low[u], low[v]);
+                } else if (id[v] == -1) low[u] = min(low[u], dfn[v]);
             }
-            if (low[now] == dfn[now]) {
-                while (sta.back() != now) {
+            if (low[u] == dfn[u]) {
+                while (sta.back() != u) {
                     id[sta.back()] = scc;
                     sta.pop_back();
                 }
@@ -38,7 +38,7 @@ struct TwoSat {
             }
         };
         rep(i, 0, n * 2 - 1) {
-            if (dfn[i] == -1) dfs(i);
+            if (dfn[i] == -1) dfs(dfs, i);
         }
         rep(i, 0, n - 1) {
             if (id[i * 2] == id[i * 2 + 1]) return false;

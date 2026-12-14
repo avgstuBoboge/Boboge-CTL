@@ -23,14 +23,14 @@ struct EulerTour {
         auto solve = [&](int st) {
             sta.emplace_back(st, -1);
             while (!sta.empty()) {
-                auto [now, pre] = sta.back();
+                auto [u, pre] = sta.back();
                 int fin = 1;
-                for (int &i = cur[now]; i < sz(g[now]);) {
-                    auto ind = g[now][i++];
+                for (int &i = cur[u]; i < sz(g[u]);) {
+                    auto ind = g[u][i++];
                     if (ori[ind]) continue;
                     auto [x, y] = es[ind];
-                    ori[ind] = x == now ? 1 : -1;
-                    int v = now ^ x ^ y;
+                    ori[ind] = x == u ? 1 : -1;
+                    int v = u ^ x ^ y;
                     sta.emplace_back(v, ind);
                     fin = 0;
                     break;

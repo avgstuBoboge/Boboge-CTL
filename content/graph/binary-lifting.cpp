@@ -13,16 +13,16 @@ struct BinaryLifting {
     BinaryLifting(const vector<vi> &g, int rt = 0) : n(sz(g)), dep(n, -1) {
         assert(n > 0);
         anc.assign(n, vi(__lg(n) + 1));
-        function<void(int, int)> dfs = [&](int now, int fa) {
-            assert(dep[now] == -1); // make sure it is indeed a tree.
-            dep[now] = fa == -1 ? 0 : dep[fa] + 1;
-            anc[now][0] = fa;
+        auto dfs = [&](auto &dfs, int u, int fa) -> void {
+            assert(dep[u] == -1); // make sure it is indeed a tree.
+            dep[u] = fa == -1 ? 0 : dep[fa] + 1;
+            anc[u][0] = fa;
             rep(i, 1, __lg(n)) {
-                anc[now][i] = anc[now][i - 1] == -1 ? -1 : anc[anc[now][i - 1]][i - 1];
+                anc[u][i] = anc[u][i - 1] == -1 ? -1 : anc[anc[u][i - 1]][i - 1];
             }
-            for (auto v: g[now]) if (v != fa) dfs(v, now);
+            for (auto v: g[u]) if (v != fa) dfs(dfs, v, u);
         };
-        dfs(rt, -1);
+        dfs(dfs, rt, -1);
     }
     int swim(int x, int h) {
         for (int i = 0; h && x != -1; h >>= 1, i++) if (h & 1) x = anc[x][i];

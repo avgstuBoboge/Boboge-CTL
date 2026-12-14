@@ -26,27 +26,29 @@ auto domTree(int n, const vector<pii> &es, int rt = 0) {
             }
         }
     };
-    auto find = [&](auto &dfs, int x) {
-        if (fa[x] == x) {
-            return x;
+    auto better = [&](int x, int y) {
+        return dfn[sdm[x]] <= dfn[sdm[y]] ? x : y;
+    };
+    auto eval = [&](int x) {
+        int best = mn[x];
+        while (x != fa[x]) {
+            // mn[x] covers the shortened link, best covers the whole path so far.
+            mn[x] = better(mn[x], mn[fa[x]]);
+            best = better(best, mn[x]);
+            fa[x] = fa[fa[x]];
+            x = fa[x];
         }
-        int tmp = fa[x];
-        fa[x] = dfs(dfs, fa[x]);
-        if (dfn[sdm[mn[tmp]]] < dfn[sdm[mn[x]]]) {
-            mn[x] = mn[tmp];
-        }
-        return fa[x];
+        return best;
     };
     dfs(dfs, rt);
     revrep(i, 1, now - 1) {
         int u = pos[i], res = 1e9;
         for (int v: g[1][u]) {
             if (dfn[v] == -1) continue;
-            find(find, v);
             if (dfn[v] < dfn[u]) {
                 res = min(res, dfn[v]);
             } else {
-                res = min(res, dfn[sdm[mn[v]]]);
+                res = min(res, dfn[sdm[eval(v)]]);
             }
         }
         sdm[u] = pos[res];
@@ -54,11 +56,11 @@ auto domTree(int n, const vector<pii> &es, int rt = 0) {
         g[2][sdm[u]].push_back(u);
         u = fth[u];
         for (int v: g[2][u]) {
-            find(find, v);
-            if (u == sdm[mn[v]]) {
+            int w = eval(v);
+            if (u == sdm[w]) {
                 idm[v] = u;
             } else {
-                idm[v] = mn[v];
+                idm[v] = w;
             }
         }
         g[2][u].clear();

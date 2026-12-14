@@ -36,39 +36,39 @@ struct persistSegTree {
     }
     template<class... T>
     int update(int rt, int pos, const T &... val) {
-        function<void(int &, int, int)> dfs = [&](int &id, int l, int r) {
+        auto dfs = [&](auto &dfs, int &id, int l, int r) -> void {
             t.push_back(t[id]);
             id = sz(t) - 1;
             if (l == r) {
                 ::apply(t[id].info, val...);
                 return;
             }
-            if (pos <= mid) dfs(t[id].ls, l, mid);
-            else dfs(t[id].rs, mid + 1, r);
+            if (pos <= mid) dfs(dfs, t[id].ls, l, mid);
+            else dfs(dfs, t[id].rs, mid + 1, r);
             up(id);
         };
-        dfs(rt, 0, n);
+        dfs(dfs, rt, 0, n);
         return rt;
     }
     //on a single version
     Info rangeAsk(int rt, int ql, int qr) {
         Info res{};
-        function<void(int, int, int)> dfs = [&](int id, int l, int r) {
+        auto dfs = [&](auto &dfs, int id, int l, int r) -> void {
             if (id == 0 || qr < l || r < ql) return;
             if (ql <= l && r <= qr) {
                 res = res + t[id].info;
                 return;
             }
-            dfs(t[id].ls, l, mid);
-            dfs(t[id].rs, mid + 1, r);
+            dfs(dfs, t[id].ls, l, mid);
+            dfs(dfs, t[id].rs, mid + 1, r);
         };
-        dfs(rt, 0, n);
+        dfs(dfs, rt, 0, n);
         return res;
     }
     // lower_bound on prefix sums of difference between two versions.
     int lower_bound(int rt_l, int rt_r, Info k) {
         Info sum{};
-        function<int(int, int, int, int)> dfs = [&](int x, int y, int l, int r) {
+        auto dfs = [&](auto &dfs, int x, int y, int l, int r) -> int {
             if (l == r) {
                 return sum + t[y].info - t[x].info >= k ? l : l + 1;
             }
@@ -76,13 +76,13 @@ struct persistSegTree {
             int ly = t[y].ls, ry = t[y].rs;
             Info s = t[ly].info - t[lx].info;
             if (sum + s >= k) {
-                return dfs(lx, ly, l, mid);
+                return dfs(dfs, lx, ly, l, mid);
             } else {
                 sum = sum + s;
-                return dfs(rx, ry, mid + 1, r);
+                return dfs(dfs, rx, ry, mid + 1, r);
             }
         };
-        return dfs(rt_l, rt_r, 0, n);
+        return dfs(dfs, rt_l, rt_r, 0, n);
     }
 #undef mid
 };

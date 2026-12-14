@@ -13,33 +13,33 @@ struct HLD {
     vi fa, hson, L, R, dep, top;
     HLD(vector <vi> &g, int rt = 0) : n(sz(g)), fa(n, -1), hson(n, -1), L(n), R(n), dep(n), top(n) {
         vi siz(n);
-        auto dfs = [&](auto &dfs, int now) -> void {
-            siz[now] = 1;
+        auto dfs = [&](auto &dfs, int u) -> void {
+            siz[u] = 1;
             int mx = 0;
-            for (auto v: g[now])
-                if (v != fa[now]) {
-                    dep[v] = dep[now] + 1;
-                    fa[v] = now;
+            for (auto v: g[u])
+                if (v != fa[u]) {
+                    dep[v] = dep[u] + 1;
+                    fa[v] = u;
                     dfs(dfs, v);
-                    siz[now] += siz[v];
+                    siz[u] += siz[v];
                     if (mx < siz[v]) {
                         mx = siz[v];
-                        hson[now] = v;
+                        hson[u] = v;
                     }
                 }
         };
         dfs(dfs, rt);
         int cnt = 0;
-        auto getdfn = [&](auto &dfs, int now, int sp) -> void {
-            top[now] = sp;
-            L[now] = cnt++;
-            if (hson[now] != -1) {
-                dfs(dfs, hson[now], sp);
+        auto getdfn = [&](auto &dfs, int u, int sp) -> void {
+            top[u] = sp;
+            L[u] = cnt++;
+            if (hson[u] != -1) {
+                dfs(dfs, hson[u], sp);
             }
-            for (auto v: g[now]) {
-                if (v != hson[now] && v != fa[now]) dfs(dfs, v, v);
+            for (auto v: g[u]) {
+                if (v != hson[u] && v != fa[u]) dfs(dfs, v, v);
             }
-            R[now] = cnt - 1;
+            R[u] = cnt - 1;
         };
         getdfn(getdfn, rt, rt);
     } /// end-hash

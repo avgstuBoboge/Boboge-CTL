@@ -18,8 +18,12 @@ vi Blossom(int n, const vector<pii> &es) {
         int tot = 0;
         vi que{st};
         clr[st] = 0;
-        function<int(int)> getfa = [&](int x) {
-            return fa[x] == x ? x : fa[x] = getfa(fa[x]);
+        auto getfa = [&](int x) {
+            while (x != fa[x]) {
+                fa[x] = fa[fa[x]];
+                x = fa[x];
+            }
+            return x;
         };
         auto lca = [&](int x, int y) {
             tot++;
@@ -49,20 +53,20 @@ vi Blossom(int n, const vector<pii> &es) {
             }
         };
         rep(ind, 0, sz(que) - 1) {
-            int now = que[ind];
-            for (auto v: g[now]) {
-                if (getfa(now) == getfa(v) || clr[v] == 1) continue;
+            int u = que[ind];
+            for (auto v: g[u]) {
+                if (getfa(u) == getfa(v) || clr[v] == 1) continue;
                 if (clr[v] == -1) {
                     clr[v] = 1;
-                    pre[v] = now;
+                    pre[v] = u;
                     if (match[v] == -1) {
-                        while (now != -1) {
-                            int last = match[now];
-                            match[now] = v;
-                            match[v] = now;
+                        while (u != -1) {
+                            int last = match[u];
+                            match[u] = v;
+                            match[v] = u;
                             if (last != -1) {
                                 v = last;
-                                now = pre[v];
+                                u = pre[v];
                             } else break;
                         }
                         return;
@@ -70,10 +74,10 @@ vi Blossom(int n, const vector<pii> &es) {
                     clr[match[v]] = 0;
                     que.push_back(match[v]);
                 } else if (clr[v] == 0) {
-                    assert(getfa(now) != getfa(v));
-                    int l = lca(now, v);
-                    shrink(now, v, l);
-                    shrink(v, now, l);
+                    assert(getfa(u) != getfa(v));
+                    int l = lca(u, v);
+                    shrink(u, v, l);
+                    shrink(v, u, l);
                 }
             }
         }

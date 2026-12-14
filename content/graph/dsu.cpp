@@ -9,7 +9,11 @@ struct DSU {
     vi f;
     DSU(int n) : f(n, -1) {};
     int find(int x) {
-        return f[x] < 0 ? x : f[x] = find(f[x]);
+        while (f[x] >= 0) {
+            if (f[f[x]] >= 0) f[x] = f[f[x]];
+            x = f[x];
+        }
+        return x;
     }
     bool merge(int x, int y) {
         x = find(x);

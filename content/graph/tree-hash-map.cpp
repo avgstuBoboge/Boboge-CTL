@@ -9,7 +9,7 @@ vi tree_hash(vector<vi> &g, int rt = 0) {
     int n = sz(g);
     vi hash_value(n);
     map<vi, int> mp;
-    auto dfs = [&](auto dfs, int u, int fa) -> int {
+    auto dfs = [&](auto &dfs, int u, int fa) -> int {
         vi vec;
         for (int v: g[u]) {
             if (v == fa) continue;

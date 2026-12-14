@@ -29,11 +29,11 @@ struct Dinic {
             dis[sink] = 0;
             vi que{sink};
             rep(ind, 0, sz(que) - 1) {
-                int now = que[ind];
-                for (auto i: g[now]) {
+                int u = que[ind];
+                for (auto i: g[u]) {
                     int v = es[i].to;
                     if (es[i ^ 1].a > 0 && dis[v] == -1) {
-                        dis[v] = dis[now] + 1;
+                        dis[v] = dis[u] + 1;
                         que.push_back(v);
                         if (v == src) return 1;
                     }
@@ -42,13 +42,13 @@ struct Dinic {
             return 0;
         };
         vi cur;
-        auto dfs = [&](auto &dfs, int now, Cap flow) {
-            if (now == sink) return flow;
+        auto dfs = [&](auto &dfs, int u, Cap flow) {
+            if (u == sink) return flow;
             Cap res = 0;
-            for (int &ind = cur[now]; ind < sz(g[now]); ind++) {
-                int i = g[now][ind];
+            for (int &ind = cur[u]; ind < sz(g[u]); ind++) {
+                int i = g[u][ind];
                 auto [v, c] = es[i];
-                if (c > 0 && dis[v] == dis[now] - 1) {
+                if (c > 0 && dis[v] == dis[u] - 1) {
                     Cap x = dfs(dfs, v, min(flow - res, c));
                     res += x;
                     es[i].a -= x;

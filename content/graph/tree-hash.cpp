@@ -17,7 +17,7 @@ struct treeHash {
     }
     vector<ull> h;
     treeHash(vector<vi> &adj, int rt = 0) : h(sz(adj)) {
-        auto dfs = [&](auto dfs, int u, int fa) -> void {
+        auto dfs = [&](auto &dfs, int u, int fa) -> void {
             h[u] = bas;
             for (int v: adj[u]) {
                 if (v == fa) continue;
