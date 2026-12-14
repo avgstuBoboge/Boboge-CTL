@@ -6,7 +6,7 @@
  * Usage: Paste the three sections below into a copy of lazy-segtree.cpp as indicated.
  *  vector<Info> init(all(a)); segTree<Info, Tag> seg(init);
  *  Min(l, r, x) caps at x, Max(l, r, x) floors at x, Add(l, r, x) adds x.
- *  ask(l, r) returns sum, mx, mn, his\_max and his\_min. History includes initial values.
+ *  ask(l, r) returns sum, mx, mn, his_max and his_min. History includes initial values.
  *  Indices are 0-based, all intervals inclusive. This file contains member snippets.
  * Time: Amortized O(\log^2 N) per update.
  * Status: stress-tested
