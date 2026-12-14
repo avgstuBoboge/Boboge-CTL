@@ -1,7 +1,8 @@
 /**
  * Author: Boboge
  * Date: 26-06-24
- * Description: Given a non-empty c.c.w. convex hull, find an index maximizing $f(p_i)$.
+ * Description: Given a non-empty strictly convex hull, find an index maximizing $f(p_i)$.
+ *  Vertices must be distinct and in counterclockwise order, with no three collinear.
  *  $f$ should be a linear function on points, such as a cross product or dot product with a fixed vector.
  *  Values are compared using \texttt{P::cmp}; if the maximum is attained at multiple points, any one may be returned.
  * Time: $O(\log n)$.

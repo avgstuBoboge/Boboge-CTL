@@ -2,6 +2,8 @@
  * Author: Yuhao Yao
  * Date: 22-10-26
  * Description: Calculate the signed geometry center of a simple Polygon $poly$. 
+ *  The centroid may have non-integer coordinates.
+ *  Use double or long double even for integer input.
  * Time: O(|poly|).
  * Status: not tested.
  */

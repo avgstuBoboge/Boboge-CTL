@@ -21,7 +21,9 @@ struct Point {
 	P operator *(T b) const { return P{x * b, y * b}; }
 	P operator /(T b) const { return P{x / b, y / b}; }
 	bool operator ==(P b) const { return cmp(x, b.x) == 0 && cmp(y, b.y) == 0; }
-	bool operator <(P b) const { return cmp(x, b.x) == 0 ? cmp(y, b.y) < 0: x < b.x; }
+	bool operator <(P b) const {
+		return x == b.x ? y < b.y : x < b.x;
+	}
 	T len2() const { return x * x + y * y; }
 	T len() const { return sqrt(x * x + y * y); }
 	P unit() const {

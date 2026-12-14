@@ -1,7 +1,7 @@
 /**
  * Author: Boboge adapted from Yuhao Yao
  * Date: 23-02-08
- * Description: Primality test and Fast Factorization. The $mul$ function supports $0 \le a, b < c < 7.268 \times 10^{18}$ and is a little bit faster than \_\_int128.
+ * Description: Deterministic Miller-Rabin for signed 64-bit integers and Pollard-Rho factorization.
  * Time: O(x ^ {1 / 4}) for pollard-rho and same for factorizing $x$.
  * Status: tested on https://judge.yosupo.jp/problem/factorize, https://qoj.ac/contest/821/problem/2574.
  */
@@ -22,8 +22,7 @@ namespace Factorization {
         }
     }
     inline i64 mul(i64 a, i64 b, i64 c) { /// start-hash
-        i64 s = a * b - c * i64((long double) a / c * b + 0.5);
-        return s < 0 ? s + c : s;
+        return (i128) a * b % c;
     }
     i64 mPow(i64 a, i64 k, i64 mod) {
         i64 res = 1;
@@ -31,9 +30,10 @@ namespace Factorization {
         return res;
     }
     bool miller(i64 n) {
+        if (n < 2) return false;
+        if (n % 2 == 0) return n == 2;
         auto test = [&](i64 n, int a) {
             if (n == a) return true;
-            if (n % 2 == 0) return false;
             i64 d = (n - 1) >> ctz(n - 1);
             i64 r = mPow(a, d, n);
             while (d < n - 1 && r != 1 && r != n - 1) {
@@ -42,8 +42,7 @@ namespace Factorization {
             }
             return r == n - 1 || d & 1;
         };
-        if (n == 2) return 1;
-        for (int p: {2, 3, 5, 7, 11, 13, 17, 23, 29}) if (test(n, p) == 0) return 0;
+        for (int p: {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}) if (!test(n, p)) return 0;
         return 1;
     } /// end-hash
     mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());

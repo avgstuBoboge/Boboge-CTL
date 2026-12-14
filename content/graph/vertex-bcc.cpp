@@ -2,7 +2,7 @@
  * Author: Boboge adapted from Yuhao Yao
  * Date: 23-02-07
  * Description: Compute the Vertex-BiConnected Components of a graph $G = (V, E)$ (not necessarily connected). 
- *  Multiple edges and self loops are allowed.
+ *  Multiple edges are allowed. Self-loops are ignored and have $id[i] = -1$.
  *  $id[i]$ records the index of bcc the $i$-th edge is in.
  *  $top[u]$ records the second highest vertex (which is unique) in the bcc which vertex $u$ is in. (Just for checking if two vertices are in the same bcc.)
  *  This code also builds the block forest: $bf$ records the edges in the block forest, where the $i$-th bcc corresponds to the $(n + i)$-th node. Call $getBlockForest()$ to get the adjacency list.
@@ -15,10 +15,11 @@ struct VertexBCC {
     int n, bcc; /// start-hash
     vi id, top, fa;
     vector<pii> bf; // edges of the block-forest.
-    VertexBCC(int n, const vector<pii> &es) : n(n), bcc(0), id(sz(es)), top(n), fa(n, -1) {
+    VertexBCC(int n, const vector<pii> &es) : n(n), bcc(0), id(sz(es), -1), top(n), fa(n, -1) {
         vector<vi> g(n);
         rep(i, 0, sz(es) - 1) {
             auto [x, y] = es[i];
+            if (x == y) continue;
             g[x].push_back(i);
             g[y].push_back(i);
         }

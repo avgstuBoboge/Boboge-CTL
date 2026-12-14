@@ -2,7 +2,7 @@
  * Author: Yuhao Yao
  * Date: 22-11-01
  * Description: Compute the intersection (Segments) of a non-self-intersecting Polygon $poly$ and a Line $ab$.
- *  Line $ab$ should be non-degenerate.
+ *  The vertices of $poly$ must be in counterclockwise order. Line $ab$ must be non-degenerate.
  *  Returned Segments are not sorted in direction $ab$.
  *  Only works for double or long double.
  *  \textbf{Needed function(s): dis\_to\_line}.
