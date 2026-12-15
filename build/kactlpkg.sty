@@ -79,10 +79,21 @@
 \newmarks\hdrmark
 \pagestyle{fancy}
 \headheight 25pt
-\lhead{\@unishort, \@teamname}
-\chead{\hspace{3mm}\textbf{
-	\immediate\write18{python2 kactlprocessor.py --print-header "\splitbotmarks\hdrmark|\botmarks\hdrmark" -o chead.out}
-	\immediate\input{chead.out}}
+\newcommand{\kactlteamheader}{\@unishort, \@teamname}
+\newsavebox{\kactlfileheader}
+\newlength{\kactlheaderwidth}
+\lhead{\kactlteamheader}
+\chead{%
+	\immediate\write18{python2 kactlprocessor.py --print-header "\splitbotmarks\hdrmark|\botmarks\hdrmark" -o chead.out}%
+	\sbox{\kactlfileheader}{\textbf{\input{chead.out}}}%
+	% Leave the team name and a gap on both sides of the centered file list.
+	\settowidth{\kactlheaderwidth}{\kactlteamheader\quad}%
+	\setlength{\kactlheaderwidth}{\dimexpr\headwidth-2\kactlheaderwidth\relax}%
+	\ifdim\wd\kactlfileheader>\kactlheaderwidth
+		\resizebox{\kactlheaderwidth}{!}{\usebox{\kactlfileheader}}%
+	\else
+		\hspace{3mm}\usebox{\kactlfileheader}%
+	\fi
 }
 \rhead{\thepage}
 \lfoot{}
