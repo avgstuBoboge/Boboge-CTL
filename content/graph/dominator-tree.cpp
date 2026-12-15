@@ -1,76 +1,48 @@
 /**
- * Author: Boboge
- * Date: 24-11-25
- * Description: Get the Dominator Tree of directed graph $G=(V, E)$. idm[root] = root, and idm[u] = -1 for vertices not reachable from root.
- * Time: O((|V|+|E|) \alpha(|V|,|E|)).
- * Status: tested on https://judge.yosupo.jp/submission/252293.
+ * Author: Boboge adapted from Astra
+ * Source: https://qoj.ac/blog/milmon/blog/9836
+ * Description: Immediate dominators in a directed graph. $idm[rt]=rt$ and $idm[u]=-1$ for unreachable vertices.
+ * Time: O((n+m) \log n).
+ * Status: stress-tested against the previous implementation and brute force.
  */
 auto domTree(int n, const vector<pii> &es, int rt = 0) {
-    vector g(3, vector<vi>(n));
-    for (auto [u, v]: es) {
-        g[0][u].push_back(v);
-        g[1][v].push_back(u);
+    vector<vi> g(n), rg(n), bucket(n);
+    for (auto [u, v]: es) g[u].push_back(v);
+    vi dfn(n, -1), pos, fa(n, rt), mn(n), sdm(n), idm(n, -1), stk{rt};
+    while (!stk.empty()) {
+        int u = stk.back();
+        if (dfn[u] == -1) {
+            dfn[u] = sdm[u] = sz(pos);
+            mn[u] = u;
+            pos.push_back(u);
+        }
+        if (g[u].empty()) {
+            stk.pop_back();
+            continue;
+        }
+        int v = g[u].back();
+        g[u].pop_back();
+        rg[v].push_back(u); // Only reachable predecessors.
+        if (dfn[v] == -1) fa[v] = u, stk.push_back(v);
     }
-    vi dfn(n, -1), pos(n), fth(n, -1), fa(n), mn(n), sdm(n), idm(n, -1);
-    iota(all(fa), 0);
-    iota(all(mn), 0);
-    iota(all(sdm), 0);
-    int now = 0;
-    auto dfs = [&](auto &dfs, int u) -> void {
-        pos[now] = u;
-        dfn[u] = now++;
-        for (int v: g[0][u]) {
-            if (dfn[v] == -1) {
-                dfs(dfs, v);
-                fth[v] = u;
+    revrep(i, 0, sz(pos) - 1) {
+        // Minimize sdm on the path up from u while dfn > i.
+        auto get = [&](int u) {
+            for (int v = u; dfn[fa[v]] > i; v = fa[v]) stk.push_back(v);
+            while (!stk.empty()) {
+                int x = stk.back(), y = fa[x];
+                stk.pop_back();
+                if (sdm[mn[y]] < sdm[mn[x]]) mn[x] = mn[y];
+                fa[x] = fa[y];
             }
-        }
-    };
-    auto better = [&](int x, int y) {
-        return dfn[sdm[x]] <= dfn[sdm[y]] ? x : y;
-    };
-    auto eval = [&](int x) {
-        int best = mn[x];
-        while (x != fa[x]) {
-            // mn[x] covers the shortened link, best covers the whole path so far.
-            mn[x] = better(mn[x], mn[fa[x]]);
-            best = better(best, mn[x]);
-            fa[x] = fa[fa[x]];
-            x = fa[x];
-        }
-        return best;
-    };
-    dfs(dfs, rt);
-    revrep(i, 1, now - 1) {
-        int u = pos[i], res = 1e9;
-        for (int v: g[1][u]) {
-            if (dfn[v] == -1) continue;
-            if (dfn[v] < dfn[u]) {
-                res = min(res, dfn[v]);
-            } else {
-                res = min(res, dfn[sdm[eval(v)]]);
-            }
-        }
-        sdm[u] = pos[res];
-        fa[u] = fth[u];
-        g[2][sdm[u]].push_back(u);
-        u = fth[u];
-        for (int v: g[2][u]) {
-            int w = eval(v);
-            if (u == sdm[w]) {
-                idm[v] = u;
-            } else {
-                idm[v] = w;
-            }
-        }
-        g[2][u].clear();
-    }
-    rep(i, 1, now - 1) {
+            return mn[u];
+        };
         int u = pos[i];
-        if (idm[u] != sdm[u]) {
-            idm[u] = idm[idm[u]];
-        }
+        for (auto v: rg[u]) sdm[u] = min(sdm[u], sdm[get(v)]);
+        for (auto v: bucket[i]) idm[v] = get(v);
+        bucket[sdm[u]].push_back(u);
     }
     idm[rt] = rt;
+    for (auto u: pos) idm[u] = idm[u] == u ? pos[sdm[u]] : idm[idm[u]];
     return idm;
 }
