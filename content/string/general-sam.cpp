@@ -24,18 +24,18 @@ struct GSAM {
     vector<node> t;
     GSAM(vector<node> &trie) {
         swap(t, trie); //breaks the trie
-        auto ins = [&](int now, int c) {
-            int last = t[now].nxt[c];
-            t[last].len = t[now].len + 1;
-            now = t[now].fa;
-            while (now != -1 && t[now].nxt[c] == -1) {
-                t[now].nxt[c] = last;
-                now = t[now].fa;
+        auto ins = [&](int u, int c) {
+            int last = t[u].nxt[c];
+            t[last].len = t[u].len + 1;
+            u = t[u].fa;
+            while (u != -1 && t[u].nxt[c] == -1) {
+                t[u].nxt[c] = last;
+                u = t[u].fa;
             }
-            if (now == -1) t[last].fa = 0;
+            if (u == -1) t[last].fa = 0;
             else {
-                int p = t[now].nxt[c];
-                if (t[p].len == t[now].len + 1) t[last].fa = p;
+                int p = t[u].nxt[c];
+                if (t[p].len == t[u].len + 1) t[last].fa = p;
                 else { // clone a node np from node p.
                     t.emplace_back();
                     int np = sz(t) - 1;
@@ -47,26 +47,26 @@ struct GSAM {
                         }
                     }
                     t[np].fa = t[p].fa;
-                    t[np].len = t[now].len + 1;
+                    t[np].len = t[u].len + 1;
                     t[last].fa = t[p].fa = np;
-                    while (now != -1 && t[now].nxt[c] == p) {
-                        t[now].nxt[c] = np;
-                        now = t[now].fa;
+                    while (u != -1 && t[u].nxt[c] == p) {
+                        t[u].nxt[c] = np;
+                        u = t[u].fa;
                     }
                 }
             }
         };
         vi que{0};
         rep(ind, 0, sz(que) - 1) {
-            int now = que[ind];
+            int u = que[ind];
             vi cs;
             rep(c, 0, 25) {
-                int v = t[now].nxt[c];
+                int v = t[u].nxt[c];
                 if (v == -1) continue;
                 cs.push_back(c);
                 que.push_back(v);
             }
-            for (auto c: cs) ins(now, c);
+            for (auto c: cs) ins(u, c);
         }
     }
 };

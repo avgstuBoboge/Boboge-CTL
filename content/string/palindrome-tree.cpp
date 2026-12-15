@@ -22,21 +22,21 @@ struct PalindromeTree {
         int n = sz(s);
         t.emplace_back(-1, -1); // Odd root -> state 0.
         t.emplace_back(0, 0); // Even root -> state 1.
-        int now = 0;
+        int u = 0;
         auto ins = [&](int pos) {
             auto get = [&](int i) {
                 while (pos == t[i].len || s[pos - 1 - t[i].len] != s[pos]) i = t[i].fail;
                 return i;
             };
             int c = s[pos];
-            now = get(now);
-            if (t[now].nxt.count(c) == 0) {
-                int q = now == 0 ? 1 : t[get(t[now].fail)].nxt[c];
-                t.emplace_back(q, t[now].len + 2);
-                t[now].nxt[c] = sz(t) - 1;
+            u = get(u);
+            if (t[u].nxt.count(c) == 0) {
+                int q = u == 0 ? 1 : t[get(t[u].fail)].nxt[c];
+                t.emplace_back(q, t[u].len + 2);
+                t[u].nxt[c] = sz(t) - 1;
             }
-            now = t[now].nxt[c];
-            t[now].cnt++;
+            u = t[u].nxt[c];
+            t[u].cnt++;
         };
         rep(i, 0, n - 1) {
             ins(i);

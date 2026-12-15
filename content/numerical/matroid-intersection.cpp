@@ -40,18 +40,18 @@ vector<T> MatroidIntersection(const vector<T> &as, function<void(const vector<T>
 		vi que{s}; 
 		dis[s] = 0;
 		rep(ind, 0, sz(que) - 1) {
-			int now = que[ind];
-			for (auto v: g[now]) if (dis[v] == -1) {
-				dis[v] = dis[now] + 1;
+			int u = que[ind];
+			for (auto v: g[u]) if (dis[v] == -1) {
+				dis[v] = dis[u] + 1;
 				que.push_back(v);
-				pre[v] = now;
+				pre[v] = u;
 			}
 		}
 		if (dis[t] == -1) return 0;
-		int now = pre[t];
-		while (now != s) {
-			used[now] ^= 1;
-			now = pre[now];
+		int u = pre[t];
+		while (u != s) {
+			used[u] ^= 1;
+			u = pre[u];
 		}
 		return 1;
 	};

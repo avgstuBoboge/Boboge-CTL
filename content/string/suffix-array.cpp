@@ -1,49 +1,62 @@
 /**
- * Author: Boboge adapted from Yuhao Yao
- * Date: 23-02-11
- * Description: Suffix Array for non-cyclic string $s = s_0...s_{n - 1}$. 
- *  $rank[i]$ records the rank of the $i$-th suffix $s_i...s_{n - 1}$.
- *  $sa[i]$ records the starting position of the $i$-th smallest suffix.
- *  $h[i]$ (also called height array or lcp array) records the lcp of the $sa[i]$-th suffix and the $sa[i + 1]$-th suffix in $s$.
- * Usage: SA suf(s); // $s$ can be string or vector.
- * Time: O(|s| \log |s|).
- * Status: tested on https://www.luogu.com.cn/record/87444853, https://www.luogu.com.cn/problem/P4094, https://ac.nowcoder.com/acm/contest/33186/B, https://codeforces.com/gym/102994/problem/D, https://ac.nowcoder.com/acm/contest/33195/D, https://www.luogu.com.cn/problem/P8023, https://www.luogu.com.cn/problem/P7769.
+ * Author: Boboge adapted from Yuhao Yao and Astra
+ * Source: https://qoj.ac/blog/milmon/blog/9836
+ * Description: SA-IS. For vi, pass the alphabet size $m$ with $s[i] \in [0,m)$.
+ *  $str$ is compressed from 1 with $str[n]=0$. $sa[i]$ is the start of the $i$-th smallest suffix.
+ *  $rank[sa[i]]=i$, $h[i]$ is the LCP of suffixes starting at $sa[i]$ and $sa[i+1]$.
+ * Usage: SA suf(v, m); // vi v, alphabet [0, m)
+ * Time: O(n+m).
+ * Status: stress-tested against doubling and brute force.
  */
 struct SA {
     int n;
     vi str, sa, rank, h;
-    template<class T>
-    SA(const T &s): n(sz(s)), str(n + 1), sa(n + 1), rank(n + 1), h(n - 1) {
-        auto vec = s;
-        sort(all(vec));
-        vec.erase(unique(all(vec)), vec.end());
-        rep(i, 0, n - 1) str[i] = rank[i] = lower_bound(all(vec), s[i]) - vec.begin() + 1;
-        iota(all(sa), 0);
-        n++;
-        for (int len = 0; len < n; len = len ? len * 2 : 1) {
-            vi cnt(n + 1);
-            for (auto v: rank) cnt[v + 1]++;
-            rep(i, 1, n - 1) cnt[i] += cnt[i - 1];
-            vi nsa(n), nrank(n);
-            for (auto pos: sa) {
-                pos -= len;
-                if (pos < 0) pos += n;
-                nsa[cnt[rank[pos]]++] = pos;
-            }
-            swap(sa, nsa);
-            int r = 0, oldp = -1;
-            for (auto p: sa) {
-                auto next = [&](int a, int b) { return a + b < n ? a + b : a + b - n; };
-                if (~oldp) r += rank[p] != rank[oldp] || rank[next(p, len)] != rank[next(oldp, len)];
-                nrank[p] = r;
-                oldp = p;
-            }
-            swap(rank, nrank);
+    vi build(vi s, int m) {
+        int n = sz(s), k = 0, last = -1;
+        if (n == 1) return {0};
+        vi cnt(2 * m + 1), id(n, -1), p, q;
+        s[n - 1] = 1; // low bit marks S-type
+        revrep(i, 0, n - 2) s[i] = 2 * s[i] + (2 * s[i] < s[i + 1]);
+        rep(i, 0, n - 1) {
+            cnt[s[i] + 1]++;
+            if (i && (s[i] & 1) && !(s[i - 1] & 1))
+                id[i] = sz(p), p.push_back(i);
         }
-        sa = vi(sa.begin() + 1, sa.end());
-        rank.resize(--n);
+        partial_sum(all(cnt), cnt.begin());
+        for (;;) {
+            vi a(n, -1), l = cnt, r = cnt;
+            for (int x: q.empty() ? p : q) a[l[s[x]]++] = x;
+            for (int d: {0, 1}) rep(i, 0, n - 1) {
+                int x = a[d ? n - 1 - i : i] - 1;
+                if (x >= 0 && (s[x] & 1) == d)
+                    a[d ? --r[s[x] + 1] : l[s[x]]++] = x;
+            }
+            if (!q.empty() || sz(p) == 1) return a;
+            vi t(sz(p));
+            for (int x: a) if (id[x] != -1) {
+                if (last != -1) {
+                    int i = x, j = last;
+                    while (s[i] == s[j] && (i == x || id[i] == -1)) i++, j++;
+                    k += s[i] != s[j];
+                }
+                t[id[x]] = k, last = x;
+            }
+            q = build(move(t), k + 1);
+            for (int &i: q) i = p[i];
+        }
+    }
+    SA(const vi &s, int m): n(sz(s)), str(n + 1), rank(n), h(max(0, n - 1)) {
+        assert(m >= 0);
+        vi cnt(m + 1);
+        for (int x: s) {
+            assert(0 <= x && x < m);
+            cnt[x] = 1;
+        }
+        partial_sum(all(cnt), cnt.begin());
+        rep(i, 0, n - 1) str[i] = cnt[s[i]];
+        sa = build(str, cnt.back() + 1);
+        sa.erase(sa.begin());
         rep(i, 0, n - 1) rank[sa[i]] = i;
-        // compute height array.
         int len = 0;
         rep(i, 0, n - 1) {
             if (len) len--;

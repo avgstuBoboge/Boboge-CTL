@@ -1,69 +1,33 @@
 /**
- * Author: Boboge adapted from Antti Roeyskoe
- * Date: 22-06-15
- * License: MIT
- * Source: self
- * Description: range minimum query data structure with low memory and fast queries
- * Time: O(N) preprocessing, O(1) query.
- * Usage: RMQ rmq(vec); rmq.get(l, r);
- * Status: tested on https://www.luogu.com.cn/record/101544572, not really sure it is O(n) preprocessing or not
+ * Author: Boboge adapted from Astra
+ * Source: https://qoj.ac/blog/milmon/blog/9836
+ * Description: Only supports min/max on $[l,r]$. Use ST for gcd, bitwise AND or OR.
+ * Usage: RMQ<int> rmq(a, [](int x, int y) { return min(x, y); });
+ * Time: O(n + (n/16) \log n) construction, O(1) query.
+ * Status: stress-tested against brute force.
  */
-int firstBit(u64 x) { return __builtin_ctzll(x); }
-int lastBit(u64 x) { return 63 - __builtin_clzll(x); }
-// O(n) preprocessing, O(1) RMQ data structure.
-template<class T>
-class RMQ {
-private:
-    const int H = 6; // Block size is 2^H
-    const int B = 1 << H;
-    vector<T> vec; // Original values
-    vector<u64> mins; // Min bits
-    vi tbl; // sparse table
-    int n, m;
-    // Get index with minimum value in range [a, a + len) for 0 <= len <= B
-    int getShort(int a, int len) const {
-        return a + lastBit(mins[a] & (-1ULL >> (64 - len)));
+template<class T, class F = function<T(const T &, const T &)>>
+struct RMQ {
+    vector<T> a, st[32];
+    vector<unsigned> s;
+    const F func;
+    T ask(int l, int r) const {
+        if (r - l < 32)
+            return a[l + __builtin_clz(s[r] << (31 - r + l))];
+        int x = l / 16 + 1, y = r / 16, k = __lg(y - x);
+        return func(func(ask(l, l + 31), ask(r - 31, r)),
+                    func(st[k][x], st[k][y - (1 << k)]));
     }
-    int minInd(int ia, int ib) const {
-        return vec[ia] < vec[ib] ? ia : ib;
-    }
-public:
-    RMQ(const vector<T> &vec_) : vec(vec_), mins(sz(vec_)) {
-        n = sz(vec);
-        m = (n + B - 1) >> H;
-        // Build sparse table
-        int h = lastBit(m) + 1;
-        tbl.resize(h * m);
-        rep(j, 0, m - 1) tbl[j] = j << H;
-        rep(i, 0, n - 1) tbl[i >> H] = minInd(tbl[i >> H], i);
-        rep(j, 1, h - 1) {
-            rep(i, j * m, (j + 1) * m - 1) {
-                int i2 = min(i + (1 << (j - 1)), (j + 1) * m - 1);
-                tbl[i] = minInd(tbl[i - m], tbl[i2 - m]);
+    RMQ(const vector<T> &a, const F &f) : a(a), s(sz(a)), func(f) {
+        unsigned mask = 0;
+        rep(i, 0, sz(a) - 1) {
+            while (mask && func(a[i - 1 - __builtin_ctz(mask)], a[i]) == a[i])
+                mask &= mask - 1;
+            s[i] = mask = mask * 2 + 1;
+            if (i % 16 == 15) {
+                for (int j = 0; (16LL << j) <= i + 1; j++)
+                    st[j].push_back(ask(i + 1 - (16 << j), i));
             }
         }
-        // Build min bits
-        u64 cur = 0;
-        revrep(i, 0, n - 1) {
-            for (cur <<= 1; cur > 0; cur ^= cur & -cur) {
-                if (vec[i + firstBit(cur)] < vec[i]) break;
-            }
-            cur |= 1;
-            mins[i] = cur;
-        }
     }
-    int argmin(int a, int b) const {
-        ++b; // to make the range inclusive
-        int len = min(b - a, B);
-        int ind1 = minInd(getShort(a, len), getShort(b - len, len));
-        int ax = (a >> H) + 1;
-        int bx = (b >> H);
-        if (ax >= bx) return ind1;
-        else {
-            int h = lastBit(bx - ax);
-            int ind2 = minInd(tbl[h * m + ax], tbl[h * m + bx - (1 << h)]);
-            return minInd(ind1, ind2);
-        }
-    }
-    int get(int a, int b) const { return vec[argmin(a, b)]; }
 };

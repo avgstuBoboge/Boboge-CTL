@@ -25,29 +25,29 @@ struct AhoCorasick {
     vector<node> t;
     AhoCorasick() : t(1) {}
     int insert(const string &s) {
-        int now = 0;
+        int u = 0;
         for (auto ch: s) {
             int c = ch - st;
-            if (t[now].nxt[c] == -1) {
+            if (t[u].nxt[c] == -1) {
                 t.emplace_back();
-                t[now].nxt[c] = sz(t) - 1;
+                t[u].nxt[c] = sz(t) - 1;
             }
-            now = t[now].nxt[c];
+            u = t[u].nxt[c];
         }
-        t[now].cnt++;
-        return now;
+        t[u].cnt++;
+        return u;
     }
     void build() {
         vi que{0};
         rep(ind, 0, sz(que) - 1) {
-            int now = que[ind], fa = t[now].fail;
+            int u = que[ind], fa = t[u].fail;
             rep(c, 0, C - 1) {
-                int &v = t[now].nxt[c];
-                int u = fa == -1 ? 0 : t[fa].nxt[c];
-                if (v == -1) v = u;
-                else t[v].fail = u, que.push_back(v);
+                int &v = t[u].nxt[c];
+                int to = fa == -1 ? 0 : t[fa].nxt[c];
+                if (v == -1) v = to;
+                else t[v].fail = to, que.push_back(v);
             }
-            if (fa != -1) t[now].cnt += t[fa].cnt;
+            if (fa != -1) t[u].cnt += t[fa].cnt;
         }
     }
     vi query(const string &s) {
@@ -73,16 +73,16 @@ struct AhoCorasick {
         }
         reverse(all(top));
         vi dp(sz(t));
-        int now = 0;
+        int u = 0;
         for (auto ch: s) {
             int c = ch - st;
-            now = t[now].nxt[c];
-            dp[now]++;
+            u = t[u].nxt[c];
+            dp[u]++;
         }
-        for (int u: top) {
-            int fa = t[u].fail;
+        for (int v: top) {
+            int fa = t[v].fail;
             if (fa == -1) continue;
-            dp[fa] += dp[u];
+            dp[fa] += dp[v];
         }
         return dp;
     }
