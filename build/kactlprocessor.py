@@ -1,4 +1,4 @@
-#!/usr/bin/env python2
+#!/usr/bin/env python3
 # encoding: utf-8
 
 # Source code preprocessor for KACTL building process.
@@ -7,8 +7,11 @@
 from __future__ import print_function
 import sys
 import getopt
+import hashlib
+import re
 import subprocess
 
+PREFIX_DIGITS = 2  # Keep in sync with hash-line.sh.
 
 def escape(input):
     input = input.replace('<', r'\ensuremath{<}')
@@ -52,6 +55,39 @@ def addref(caption, outstream):
     print(r"\kactlref{%s}" % caption, file=outstream)
     with open('header.tmp', 'a') as f:
         f.write(caption + "\n")
+
+def code_hash(source, script):
+    data = source.encode('utf-8')
+    if script == 'hash-cpp':
+        output = subprocess.check_output(['cpp', '-dD', '-P', '-fpreprocessed'], input=data)
+        return hashlib.md5(b''.join(output.split())).hexdigest()[:6]
+    output = subprocess.check_output(['sh', '../content/contest/%s.sh' % script], input=data)
+    return output.split()[0].decode('ascii')
+
+def prefix_hashes(lines, script):
+    if script != 'hash-cpp':
+        return [code_hash('\n'.join(lines[:i]), script)[:PREFIX_DIGITS] for i in range(1, len(lines) + 1)]
+
+    # Same input as hash-cpp.sh, but keep cpp's line markers (omit -P)
+    # so comments and blank lines retain their positions in the listing.
+    data = '\n'.join(lines).encode('utf-8')
+    output = subprocess.check_output(['cpp', '-dD', '-fpreprocessed'], input=data)
+    digest = hashlib.md5()
+    hashes = []
+    for line in output.splitlines():
+        marker = re.match(rb'^# (\d+) "', line)
+        if marker:
+            skipped = int(marker[1]) - 1 - len(hashes)
+            if not 0 <= skipped <= len(lines) - len(hashes):
+                raise ValueError("Unexpected cpp line marker: %r" % line)
+            hashes.extend([digest.hexdigest()[:PREFIX_DIGITS]] * skipped)
+        else:
+            digest.update(b''.join(line.split()))
+            hashes.append(digest.hexdigest()[:PREFIX_DIGITS])
+    hashes.extend([digest.hexdigest()[:PREFIX_DIGITS]] * (len(lines) - len(hashes)))
+    if len(hashes) != len(lines):
+        raise ValueError("cpp changed the number of source lines")
+    return hashes
 
 def processwithcomments(caption, instream, outstream, listingslang = 'C++', hash_script = 'hash-cpp'):
     knowncommands = ['Author', 'Date', 'Description', 'Source', 'Time', 'Memory', 'License', 'Status', 'Usage']
@@ -101,10 +137,7 @@ def processwithcomments(caption, instream, outstream, listingslang = 'C++', hash
         if cur_hash is not None: cur_hash.append(line)
 
         if had_comment and tail == "end-hash":
-            cur_hash = '\n'.join(cur_hash)
-            p = subprocess.Popen(['sh', '../content/contest/%s.sh' % hash_script], stdin = subprocess.PIPE, stdout = subprocess.PIPE)
-            hsh, _ = p.communicate(cur_hash)
-            hsh = hsh.split(None, 1)[0]
+            hsh = code_hash('\n'.join(cur_hash), hash_script)
             if line: line += ' '
             line += "// %s-%d = %s" % (hash_script, hash_num, hsh)
             cur_hash = None
@@ -112,9 +145,7 @@ def processwithcomments(caption, instream, outstream, listingslang = 'C++', hash
         nlines.append(line)
 
     # Hash the whole file
-    p = subprocess.Popen(['sh', '../content/contest/%s.sh' % hash_script], stdin = subprocess.PIPE, stdout = subprocess.PIPE)
-    hsh_whole, _ = p.communicate('\n'.join(nlines))
-    hsh_whole = hsh_whole.split(None, 1)[0]
+    hsh_whole = code_hash('\n'.join(nlines), hash_script)
 
     # Remove and process /** */ comments
     source = '\n'.join(nlines)
@@ -161,18 +192,10 @@ def processwithcomments(caption, instream, outstream, listingslang = 'C++', hash
         nsource = nsource.rstrip() + source[end:]
     nsource = nsource.strip()
     
-    nsource_split = nsource.split("\n")
-    nsource = ''
-    line_num = 0
-    
-    for line in nsource_split:
-        if line_num > 0:
-            nsource += '\n'
-        line_num += 1
-        p = subprocess.Popen(['sh', '../content/contest/%s.sh' % hash_script], stdin = subprocess.PIPE, stdout = subprocess.PIPE)
-        hsh_line, _ = p.communicate(line)
-        hsh_line = hsh_line.split(None, 1)[0]
-        nsource += '(*@{\color{gray}' + hsh_line[0: 2] + '$\,$}@*)' + line
+    lines = nsource.split('\n')
+    hashes = prefix_hashes(lines, hash_script)
+    nsource = '\n'.join(r'(*@{\color{gray}%s$\,$}@*)%s' % (h, line)
+                        for h, line in zip(hashes, lines))
 
     # Produce output
     out = []
@@ -211,7 +234,7 @@ def processraw(caption, instream, outstream, listingslang = 'raw'):
         print(source, file=outstream)
         print(r"\end{lstlisting}", file=outstream)
     except:
-        print("\kactlerror{Could not read source.}", file=outstream)
+        print(r"\kactlerror{Could not read source.}", file=outstream)
 
 def isinclude(line):
     line = line.strip()
@@ -266,9 +289,9 @@ def main():
                 print("\t --print-header")
                 return
             if option in ("-o", "--output"):
-                outstream = open(value, "w")
+                outstream = open(value, "w", encoding="utf-8")
             if option in ("-i", "--input"):
-                instream = open(value)
+                instream = open(value, encoding="utf-8")
                 if language == None:
                     language = getlang(value)
                 if caption == None:
@@ -299,7 +322,11 @@ def main():
             processraw(caption, instream, outstream, 'Python')
         else:
             raise ValueError("Unkown language: " + str(language))
-    except (ValueError, getopt.GetoptError, IOError) as err:
+    except (ValueError, getopt.GetoptError, IOError, subprocess.CalledProcessError) as err:
+        # TeX ignores the exit code from \write18. Don't let a failed
+        # preprocessor silently replace a listing with an empty code.tmp.
+        if outstream is not sys.stdout:
+            print(r"\kactlerror{Failed to generate listing or header. See build output.}", file=outstream)
         print(str(err), file=sys.stderr)
         print("\t for help use --help", file=sys.stderr)
         return 2

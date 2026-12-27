@@ -1,7 +1,7 @@
-# Hashes each line of given file.
-# Usage: $ sh hash-line.sh hash-cpp.sh code.cpp
-IFS=''
-while read line; do
-  echo $line | sh $1 | cut -c-2 | tr -d '\n'
-  echo " "$line
-done < $2
+# Prefix hashes: sh hash-line.sh hash-cpp.sh code.cpp
+i=0
+while IFS= read -r s || [ -n "$s" ]; do
+  i=$((i+1))
+  h=$(head -n "$i" "$2" | sh "$1") || exit 1
+  printf '%.2s %s\n' "$h" "$s"
+done < "$2"
